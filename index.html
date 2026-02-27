@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo Mark Athletic 2026</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React & ReactDOM via CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- Babel via CDN (Para poder escribir JSX directamente en el navegador) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Bloque de Estilos Personalizados -->
+  <style>
+    .vertical-text {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      white-space: nowrap;
+    }
+
+    .sticky-col-shadow::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: -5px;
+      bottom: 0;
+      width: 5px;
+      background: linear-gradient(to right, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0) 100%);
+      pointer-events: none;
+    }
+
+    /* Estilización del Scrollbar para mejor apariencia */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a8a8a8;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen">
+
+  <div id="root"></div>
+
+  <!-- Bloque de Lógica y Datos (React App) -->
+  <script type="text/babel">
+    const { useState, useMemo } = React;
+
+    // --- Componentes SVG (Iconos) Integrados ---
+    const IconSearch = ({ size = 18, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    );
+    const IconFilter = ({ size = 18, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+    );
+    const IconXCircle = ({ size = 16, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+    );
+    const IconShirt = ({ size = 32, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.47a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.47a2 2 0 00-1.34-2.23z"></path></svg>
+    );
+    const IconTag = ({ size = 14, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+    );
+    const IconImage = ({ size = 18, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+    );
+    const IconBookOpen = ({ size = 16, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"></path><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"></path></svg>
+    );
+    const IconEye = ({ size = 16, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+    );
+    const IconEyeOff = ({ size = 16, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+    );
+
+    // --- Funciones de Normalización y Datos ---
+    const normalizeKey = (prefix, str) => {
+      const normalized = str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]/g, "_")
+        .replace(/_+/g, "_")
+        .replace(/^_|_$/g, "");
+      return `${prefix}_${normalized}`;
+    };
+
+    const rawProducts = [
+      { id: '5501', page: 2, category: 'Playera CR', gender: 'Unisex', material: '100% Algodón Peinado', weight: '160 g/m²', sleeve: 'Corta', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Azul Plumbago', 'Rosa', 'Mostaza', 'Cranberry', 'Rojo', 'Militar'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda'] },
+      { id: '3171', page: 3, category: 'Playera CR', gender: 'Unisex', material: '50% Algodón / 50% Poliéster', weight: '160 g/m²', sleeve: 'Corta', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Azul Rey', 'Jaspe Vino', 'Jaspe Oceano', 'Jaspe Marino', 'Jaspe Oxford', 'Rojo', 'Jaspe Blue'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda'] },
+      { id: '6641', page: 3, category: 'Playera CR', gender: 'Unisex', material: '99% Algodón / 1% Poliéster', weight: '160 g/m²', sleeve: 'Corta', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Jaspe Premium'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda'] },
+      { id: '6631', page: 3, category: 'Playera CR', gender: 'Unisex', material: '80% Algodón / 20% Poliéster', weight: '160 g/m²', sleeve: 'Corta', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Jaspe Avena'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda'] },
+      { id: '5901', page: 4, category: 'Playera CR', gender: 'Unisex', material: '100% Algodón Peinado', weight: '160 g/m²', sleeve: 'Larga', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda'] },
+      { id: '1643', page: 4, category: 'Playera CR', gender: 'Unisex', material: '50% Algodón / 50% Poliéster', weight: '160 g/m²', sleeve: 'Larga', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Jaspe Marino', 'Jaspe Oxford'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda'] },
+      { id: '5503', page: 5, category: 'Playera CR', gender: 'Junior', material: '100% Algodón Peinado', weight: '145 g/m²', sleeve: 'Corta', neck: 'Redondo', sizes: ['L', 'XL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda'] },
+      { id: '5504', page: 5, category: 'Playera CR', gender: 'Niño', material: '100% Algodón Peinado', weight: '145 g/m²', sleeve: 'Corta', neck: 'Redondo', sizes: ['S', 'M'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda'] },
+      { id: '8002', page: 6, category: 'Playera CR', gender: 'Dama', material: '100% Algodón Peinado', weight: '145 g/m²', sleeve: 'Corta', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda'] },
+      { id: '3172', page: 6, category: 'Playera CR', gender: 'Unisex', material: '50% Algodón / 50% Poliéster', weight: '145 g/m²', sleeve: 'Corta', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL'], colors: ['Jaspe Oxford', 'Jaspe Marino'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda'] },
+      { id: '9401', page: 7, category: 'Playera CR', gender: 'Unisex', material: '100% Algodón Open End', weight: 'Heavy', sleeve: 'Corta', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo', 'Azul Royal'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda'] },
+      { id: '9901', page: 8, category: 'Playera CR', gender: 'Unisex', material: '100% Algodón Premium', weight: '155 g/m²', sleeve: 'Corta', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo', 'Vino', 'Azul Royal', 'Ivory'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda'] },
+      { id: '1639', page: 9, category: 'Playera CR', gender: 'Unisex', material: '100% Algodón Pima Orgánico', weight: '140 g/m²', sleeve: 'Corta', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL'], colors: ['Blanco', 'Negro', 'Ivory'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda'] },
+      { id: 'OVER SIZE', page: 10, category: 'Playera CR', gender: 'Unisex', material: '100% Algodón Premium', weight: '145 g/m²', sleeve: 'Corta', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL'], colors: ['Blanco', 'Negro'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda'] },
+      { id: '1451', page: 11, category: 'Tipo Polo', gender: 'Unisex', material: '50% Algodón / 50% Poliéster (Piqué)', weight: '220 g/m²', sleeve: 'Corta', neck: 'Polo', sizes: ['S', 'M', 'L', 'XL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo', 'Vino', 'Azul Royal', 'Azul Turquesa', 'Azul Carolina', 'Gris Jaspe', 'Jaspe Oxford', 'Morado', 'Verde Limón', 'Verde Bandera', 'Arena', 'Amarillo Banana', 'Amarillo Mango', 'Naranja Tangerine'], uses: ['Moda', 'Bordado', 'Serigrafía', 'Uniformes', 'Termotransferencia'] },
+      { id: '1451 (2-3XL)', page: 12, category: 'Tipo Polo', gender: 'Unisex', material: '50% Algodón / 50% Poliéster (Piqué)', weight: '220 g/m²', sleeve: 'Corta', neck: 'Polo', sizes: ['XXL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo', 'Azul Royal', 'Gris Jaspe', 'Jaspe Oxford'], uses: ['Moda', 'Bordado', 'Serigrafía', 'Uniformes', 'Termotransferencia'] },
+      { id: '1452', page: 13, category: 'Tipo Polo', gender: 'Dama', material: '50% Algodón / 50% Poliéster (Piqué)', weight: '220 g/m²', sleeve: 'Corta', neck: 'Polo', sizes: ['S', 'M', 'L', 'XL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo', 'Azul Royal', 'Azul Turquesa', 'Azul Carolina', 'Morado', 'Verde Limón', 'Verde Bandera', 'Arena', 'Amarillo Banana', 'Amarillo Mango', 'Naranja Tangerine', 'Gris Jaspe', 'Jaspe Oxford', 'Jaspe Marino', 'Jaspe Cranberry'], uses: ['Moda', 'Bordado', 'Serigrafía', 'Uniformes', 'Termotransferencia'] },
+      { id: '3201', page: 14, category: 'Tipo Polo', gender: 'Unisex', material: '50% Algodón / 50% Poliéster (Piqué)', weight: '220 g/m²', sleeve: 'Larga', neck: 'Polo', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo'], uses: ['Moda', 'Bordado', 'Serigrafía', 'Uniformes', 'Termotransferencia'] },
+      { id: '1453', page: 15, category: 'Tipo Polo', gender: 'Junior', material: '50% Algodón / 50% Poliéster (Piqué)', weight: '220 g/m²', sleeve: 'Corta', neck: 'Polo', sizes: ['S', 'M', 'L', 'XL'], colors: ['Blanco', 'Azul Marino', 'Rojo'], uses: ['Moda', 'Bordado', 'Serigrafía', 'Uniformes', 'Termotransferencia'] },
+      { id: '1454', page: 15, category: 'Tipo Polo', gender: 'Niño', material: '50% Algodón / 50% Poliéster (Piqué)', weight: '220 g/m²', sleeve: 'Corta', neck: 'Polo', sizes: ['S', 'M', 'L'], colors: ['Blanco', 'Azul Marino', 'Rojo'], uses: ['Moda', 'Bordado', 'Serigrafía', 'Uniformes', 'Termotransferencia'] },
+      { id: '5601', page: 16, category: 'Deportivo Dry Tech', gender: 'Unisex', material: '100% Poliéster', weight: '135 g/m²', sleeve: 'Corta', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo', 'Gris Carbón', 'Azul Francia', 'Azul Rey', 'Verde', 'Vino', 'Amarillo Neón', 'Naranja Neón'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda', 'Sublimación'] },
+      { id: '8102', page: 16, category: 'Deportivo Dry Tech', gender: 'Dama', material: '100% Poliéster', weight: '135 g/m²', sleeve: 'Corta', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL'], colors: ['Blanco', 'Negro', 'Azul Francia', 'Gris Carbón', 'Azul Marino', 'Rojo', 'Azul Rey', 'Verde', 'Vino', 'Naranja Neón', 'Amarillo Neón', 'Rosa Neón'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda', 'Sublimación'] },
+      { id: '5331', page: 18, category: 'Deportivo Dry Tech', gender: 'Unisex', material: '100% Poliéster', weight: '135 g/m²', sleeve: 'Larga', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo', 'Gris Carbón', 'Azul Francia', 'Amarillo Neón'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda', 'Sublimación'] },
+      { id: '6322', page: 18, category: 'Deportivo Dry Tech', gender: 'Dama', material: '100% Poliéster', weight: '135 g/m²', sleeve: 'Larga', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL'], colors: ['Azul Marino', 'Rojo', 'Blanco', 'Negro', 'Gris Carbón', 'Azul Francia', 'Amarillo Neón'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda', 'Sublimación'] },
+      { id: '7393', page: 19, category: 'Polo Premium Dry Tech', gender: 'Dama', material: '100% Poliéster', weight: '190 g/m²', sleeve: 'Corta', neck: 'Polo', sizes: ['S', 'M', 'L', 'XL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo', 'Vino', 'Verde', 'Gris Carbón', 'Azul Rey', 'Azul Francia'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda', 'Sublimación'] },
+      { id: '7391', page: 20, category: 'Polo Premium Dry Tech', gender: 'Unisex', material: '100% Poliéster', weight: '190 g/m²', sleeve: 'Corta', neck: 'Polo', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo', 'Vino', 'Verde', 'Gris Carbón', 'Azul Rey', 'Azul Francia'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda', 'Sublimación'] },
+      { id: '6062', page: 21, category: 'Polo Vivos Dry Tech', gender: 'Dama', material: '100% Poliéster', weight: '155 g/m²', sleeve: 'Corta', neck: 'Polo', sizes: ['S', 'M', 'L', 'XL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo', 'Gris Carbón', 'Azul Francia', 'Amarillo Neón'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda', 'Sublimación'] },
+      { id: '6061', page: 22, category: 'Polo Vivos Dry Tech', gender: 'Unisex', material: '100% Poliéster', weight: '155 g/m²', sleeve: 'Corta', neck: 'Polo', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo', 'Gris Carbón', 'Azul Francia', 'Amarillo Neón'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda', 'Sublimación'] },
+      { id: '4412', page: 23, category: 'Blusa Ejecutiva', gender: 'Dama', material: '50% Algodón / 50% Poliéster (Gabardina)', weight: 'N/A', sleeve: 'Larga', neck: 'Camisa', sizes: ['S', 'M', 'L', 'XL'], colors: ['Negro', 'Blanco', 'Azul Marino', 'Azul Carolina', 'Arena'], uses: ['Serigrafía', 'Vinil textil', 'Bordado', 'Moda', 'Uniformes'] },
+      { id: '4391', page: 23, category: 'Camisa Ejecutiva', gender: 'Unisex', material: '50% Algodón / 50% Poliéster (Gabardina)', weight: 'N/A', sleeve: 'Larga', neck: 'Camisa', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Negro', 'Blanco', 'Azul Marino', 'Azul Carolina', 'Arena'], uses: ['Serigrafía', 'Vinil textil', 'Bordado', 'Moda', 'Uniformes'] },
+      { id: '1171', page: 24, category: 'Sudadera Felpa', gender: 'Unisex', material: '50% Algodón / 50% Poliéster', weight: '280 g/m²', sleeve: 'Larga', neck: 'Capucha', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo', 'Gris Jaspe', 'Jaspe Oxford'], uses: ['Serigrafía', 'Vinil textil', 'Bordado', 'Moda', 'Uniformes'] },
+      { id: '1574', page: 24, category: 'Sudadera Felpa', gender: 'Unisex', material: '100% Poliéster', weight: '250 g/m²', sleeve: 'Larga', neck: 'Capucha', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Blanco', 'Azul Marino', 'Negro', 'Rojo'], uses: ['Serigrafía', 'Vinil textil', 'Bordado', 'Moda', 'Uniformes'] },
+      { id: '1391', page: 25, category: 'Thermal', gender: 'Unisex', material: '50% Algodón / 50% Poliéster', weight: '220 g/m²', sleeve: 'Larga', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Blanco', 'Negro', 'Azul Marino', 'Rojo', 'Gris Jaspe', 'Jaspe Oxford', 'Jaspe Marino'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda'] },
+      { id: '6901', page: 28, category: 'Playera Cuello V', gender: 'Unisex', material: '100% Algodón Peinado', weight: 'N/A', sleeve: 'Corta', neck: 'Cuello V', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['No especificado'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda'] },
+      { id: '8502', page: 28, category: 'Playera Cuello V', gender: 'Dama', material: '100% Algodón Peinado', weight: 'N/A', sleeve: 'Corta', neck: 'Cuello V', sizes: ['S', 'M', 'L', 'XL'], colors: ['No especificado'], uses: ['Impresión directa', 'Serigrafía', 'Vinil textil', 'Bordado', 'Moda'] },
+      { id: '1101', page: 28, category: 'Sublit\'s CR', gender: 'Unisex', material: '100% Poliéster Tacto Algodón', weight: 'N/A', sleeve: 'Corta', neck: 'Redondo', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Blanco (Sublimable)'], uses: ['Sublimación'] },
+      { id: '1121', page: 28, category: 'Sublit\'s Cuello V', gender: 'Unisex', material: '100% Poliéster Tacto Algodón', weight: 'N/A', sleeve: 'Corta', neck: 'Cuello V', sizes: ['S', 'M', 'L', 'XL', 'XXL'], colors: ['Blanco (Sublimable)'], uses: ['Sublimación'] },
+    ];
+
+    const allSizes = ['S', 'M', 'L', 'XL', 'XXL'];
+    const allColors = [...new Set(rawProducts.flatMap(p => p.colors))].sort();
+    const allUses = [...new Set(rawProducts.flatMap(p => p.uses))].sort();
+
+    // Reestructuracion interna a properties booleanas ({ size_s: true, use_moda: true })
+    const products = rawProducts.map(p => {
+      const booleanProps = {};
+      allSizes.forEach(size => { booleanProps[normalizeKey('size', size)] = p.sizes.includes(size); });
+      allColors.forEach(color => { booleanProps[normalizeKey('color', color)] = p.colors.includes(color); });
+      allUses.forEach(use => { booleanProps[normalizeKey('use', use)] = p.uses.includes(use); });
+      const { sizes, uses, colors, ...rest } = p;
+      return { ...rest, ...booleanProps };
+    });
+
+    // --- Componente Principal ---
+    const App = () => {
+      const [searchTerm, setSearchTerm] = useState('');
+      const [preview, setPreview] = useState(null);
+      const [filters, setFilters] = useState({
+        gender: '', category: '', materialType: '', sleeve: '', size: '', color: '', use: ''
+      });
+
+      const [isAutoMode, setIsAutoMode] = useState(true);
+      const [visibleColumns, setVisibleColumns] = useState({
+        size: false, color: false, use: false, category: false, gender: false, sleeve: false, materialType: false
+      });
+
+      const categories = [...new Set(products.map(p => p.category))];
+      const genders = [...new Set(products.map(p => p.gender))];
+      const sleeves = [...new Set(products.map(p => p.sleeve))];
+
+      const materialTypes = [
+        { label: '100% Algodón', match: '100% Algodón' },
+        { label: '50% Algodón / 50% Poliéster', match: '50% Algodón / 50% Poliéster' },
+        { label: '100% Poliéster', match: '100% Poliéster' },
+        { label: 'Otras mezclas', match: 'Otros' }
+      ];
+
+      const isVisible = (key) => isAutoMode || visibleColumns[key];
+
+      const toggleColumn = (key) => {
+        if (isAutoMode) {
+          setIsAutoMode(false);
+          setVisibleColumns({
+            size: false, color: false, use: false, category: false, gender: false, sleeve: false, materialType: false,
+            [key]: true
+          });
+        } else {
+          setVisibleColumns(prev => ({ ...prev, [key]: !prev[key] }));
+        }
+      };
+
+      const handleFilterChange = (key, value) => {
+        setFilters(prev => ({ ...prev, [key]: value }));
+        if (value !== '') {
+          if (isAutoMode) {
+            setIsAutoMode(false);
+            setVisibleColumns({
+              size: false, color: false, use: false, category: false, gender: false, sleeve: false, materialType: false,
+              [key]: true
+            });
+          } else {
+            setVisibleColumns(prev => ({ ...prev, [key]: true }));
+          }
+        }
+      };
+
+      const clearFilters = () => {
+        setFilters({ gender: '', category: '', materialType: '', sleeve: '', size: '', color: '', use: '' });
+        setSearchTerm('');
+        setIsAutoMode(true);
+      };
+
+      const filteredProducts = useMemo(() => {
+        return products.filter(product => {
+          const matchesSearch =
+            product.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            product.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            product.material.toLowerCase().includes(searchTerm.toLowerCase());
+
+          const matchesGender = filters.gender ? product.gender === filters.gender : true;
+          const matchesCategory = filters.category ? product.category === filters.category : true;
+          const matchesSleeve = filters.sleeve ? product.sleeve === filters.sleeve : true;
+
+          const matchesSize = filters.size ? product[normalizeKey('size', filters.size)] : true;
+          const matchesColor = filters.color ? product[normalizeKey('color', filters.color)] : true;
+          const matchesUse = filters.use ? product[normalizeKey('use', filters.use)] : true;
+
+          let matchesMaterial = true;
+          if (filters.materialType) {
+            if (filters.materialType === 'Otros') {
+              matchesMaterial = !product.material.includes('100% Algodón') &&
+                !product.material.includes('50% Algodón / 50% Poliéster') &&
+                !product.material.includes('100% Poliéster');
+            } else {
+              matchesMaterial = product.material.includes(filters.materialType);
+            }
+          }
+
+          return matchesSearch && matchesGender && matchesCategory && matchesSleeve && matchesMaterial && matchesSize && matchesColor && matchesUse;
+        });
+      }, [searchTerm, filters]);
+
+      const hasSubHeaders = isVisible('size') || isVisible('use') || isVisible('color');
+      const mainRowSpan = hasSubHeaders ? 2 : 1;
+
+      const FilterLabel = ({ title, filterKey }) => (
+        <div className="flex justify-between items-center mb-1">
+          <label className="text-sm font-medium text-gray-700">{title}</label>
+          <button
+            onClick={() => toggleColumn(filterKey)}
+            className="text-gray-400 hover:text-blue-600 transition-colors focus:outline-none"
+            title={isVisible(filterKey) ? "Ocultar columna de la tabla" : "Mostrar columna en la tabla"}
+          >
+            {isVisible(filterKey) ? <IconEye size={16} className="text-blue-600" /> : <IconEyeOff size={16} />}
+          </button>
+        </div>
+      );
+
+      return (
+        <div>
+          {/* Header */}
+          <header className="bg-blue-900 text-white shadow-md py-6">
+            <div className="container mx-auto px-4 lg:px-8">
+              <div className="flex flex-col md:flex-row justify-between items-center">
+                <div className="flex items-center gap-3 mb-4 md:mb-0">
+                  <IconShirt size={32} className="text-yellow-400" />
+                  <div>
+                    <h1 className="text-2xl font-bold tracking-wider">MARK ATHLETIC</h1>
+                    <p className="text-blue-200 text-sm">Catálogo Virtual 2026 - Vista Detallada</p>
+                  </div>
+                </div>
+                <div className="relative w-full md:w-1/3">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <IconSearch size={18} className="text-gray-400" />
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Buscar modelo o tela..."
+                    className="w-full pl-10 pr-3 py-2 border-none rounded-lg text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-400 shadow-sm"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <main className="container mx-auto px-4 lg:px-8 py-8">
+
+            {/* BOTÓN SUPERIOR */}
+            <div className="flex justify-end mb-4 h-8">
+              {!isAutoMode && (
+                <button
+                  onClick={() => setIsAutoMode(true)}
+                  className="flex items-center gap-2 bg-blue-100 text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-200 transition-colors font-semibold text-sm shadow-sm"
+                >
+                  <IconEye size={16} /> Ver todas las columnas
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-col lg:flex-row gap-6 items-start">
+
+              {/* SIDEBAR FILTROS */}
+              <aside className="w-full lg:w-64 xl:w-72 shrink-0 sticky top-6">
+                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+                  <div className="flex items-center justify-between border-b pb-3 mb-4">
+                    <h2 className="text-lg font-semibold flex items-center gap-2">
+                      <IconFilter size={18} className="text-blue-800" /> Filtros
+                    </h2>
+                    <button
+                      onClick={clearFilters}
+                      className="text-sm text-gray-500 hover:text-red-500 flex items-center gap-1 transition-colors"
+                    >
+                      <IconXCircle size={16} /> Limpiar
+                    </button>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <FilterLabel title="Talla" filterKey="size" />
+                      <select
+                        className="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5"
+                        value={filters.size} onChange={(e) => handleFilterChange('size', e.target.value)}>
+                        <option value="">Todas las tallas</option>
+                        {allSizes.map(s => <option key={s} value={s}>Talla {s}</option>)}
+                      </select>
+                    </div>
+
+                    <div>
+                      <FilterLabel title="Color" filterKey="color" />
+                      <select
+                        className="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5"
+                        value={filters.color} onChange={(e) => handleFilterChange('color', e.target.value)}>
+                        <option value="">Todos los colores</option>
+                        {allColors.map(c => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                    </div>
+
+                    <div>
+                      <FilterLabel title="Uso Sugerido" filterKey="use" />
+                      <select
+                        className="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5"
+                        value={filters.use} onChange={(e) => handleFilterChange('use', e.target.value)}>
+                        <option value="">Todos los usos</option>
+                        {allUses.map(u => <option key={u} value={u}>{u}</option>)}
+                      </select>
+                    </div>
+
+                    <hr className="my-2 border-gray-200" />
+
+                    <div>
+                      <FilterLabel title="Categoría" filterKey="category" />
+                      <select
+                        className="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5"
+                        value={filters.category} onChange={(e) => handleFilterChange('category', e.target.value)}>
+                        <option value="">Todas las categorías</option>
+                        {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                      </select>
+                    </div>
+
+                    <div>
+                      <FilterLabel title="Corte" filterKey="gender" />
+                      <select
+                        className="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5"
+                        value={filters.gender} onChange={(e) => handleFilterChange('gender', e.target.value)}>
+                        <option value="">Todos los cortes</option>
+                        {genders.map(g => <option key={g} value={g}>{g}</option>)}
+                      </select>
+                    </div>
+
+                    <div>
+                      <FilterLabel title="Tipo de Manga" filterKey="sleeve" />
+                      <select
+                        className="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5"
+                        value={filters.sleeve} onChange={(e) => handleFilterChange('sleeve', e.target.value)}>
+                        <option value="">Todas las mangas</option>
+                        {sleeves.map(s => <option key={s} value={s}>{s}s</option>)}
+                      </select>
+                    </div>
+
+                    <div>
+                      <FilterLabel title="Material Base" filterKey="materialType" />
+                      <select
+                        className="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5"
+                        value={filters.materialType} onChange={(e) => handleFilterChange('materialType', e.target.value)}>
+                        <option value="">Todos los materiales</option>
+                        {materialTypes.map(m => <option key={m.match} value={m.match}>{m.label}</option>)}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t text-center">
+                    <span className="inline-block bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full">
+                      {filteredProducts.length} Modelos encontrados
+                    </span>
+                  </div>
+                </div>
+              </aside>
+
+              {/* TABLA PRINCIPAL */}
+              <section className="flex-1 min-w-0 w-full">
+                <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden relative">
+                  <div className="overflow-x-auto w-full">
+                    <table className="w-full text-sm text-left text-gray-600 min-w-max">
+                      <thead className="text-xs text-white uppercase bg-blue-800">
+                        <tr>
+                          <th scope="col" rowSpan={mainRowSpan} className="px-3 py-4 text-center sticky left-0 z-20 bg-blue-900 w-12 border-r border-blue-700">
+                            <IconImage size={18} className="mx-auto" />
+                          </th>
+                          <th scope="col" rowSpan={mainRowSpan} className="px-4 py-4 sticky left-[48px] z-20 bg-blue-900 border-r border-blue-700 sticky-col-shadow whitespace-nowrap">
+                            Modelo
+                          </th>
+
+                          {isVisible('category') && <th scope="col" rowSpan={mainRowSpan} className="px-4 py-4 whitespace-nowrap">Categoría</th>}
+                          {isVisible('gender') && <th scope="col" rowSpan={mainRowSpan} className="px-4 py-4 whitespace-nowrap">Corte</th>}
+                          {isVisible('sleeve') && <th scope="col" rowSpan={mainRowSpan} className="px-4 py-4 whitespace-nowrap">Manga</th>}
+                          {isVisible('materialType') && <th scope="col" rowSpan={mainRowSpan} className="px-4 py-4 whitespace-nowrap">Material</th>}
+
+                          {isVisible('size') && <th scope="col" className="px-2 py-4 border-l border-blue-700 bg-blue-800/80 text-center" colSpan={allSizes.length}>Tallas</th>}
+                          {isVisible('use') && <th scope="col" className="px-2 py-4 border-l border-blue-700 bg-indigo-800/60 text-center" colSpan={allUses.length}>Usos Recomendados</th>}
+                          {isVisible('color') && <th scope="col" className="px-2 py-4 border-l border-blue-700 bg-blue-800/60 text-center" colSpan={allColors.length}>Colores Disponibles</th>}
+                        </tr>
+
+                        {hasSubHeaders && (
+                          <tr className="bg-blue-700 text-blue-100 text-[10px]">
+                            {isVisible('size') && allSizes.map((size, index) => (
+                              <th key={size} className={`px-2 py-2 text-center border-t border-blue-600 ${index === 0 ? 'border-l border-blue-600' : ''}`}>{size}</th>
+                            ))}
+                            {isVisible('use') && allUses.map((use, index) => (
+                              <th key={use} className={`px-1 py-2 text-center align-bottom border-t border-blue-600 bg-indigo-800/40 h-32 ${index === 0 ? 'border-l border-blue-600' : ''}`}>
+                                <div className="vertical-text mx-auto tracking-wider">{use}</div>
+                              </th>
+                            ))}
+                            {isVisible('color') && allColors.map((color, index) => (
+                              <th key={color} className={`px-1 py-2 text-center align-bottom border-t border-blue-600 h-32 ${index === 0 ? 'border-l border-blue-600' : ''}`}>
+                                <div className="vertical-text mx-auto tracking-wider">{color}</div>
+                              </th>
+                            ))}
+                          </tr>
+                        )}
+                      </thead>
+
+                      <tbody>
+                        {filteredProducts.length > 0 ? (
+                          filteredProducts.map((product, index) => {
+                            const isEven = index % 2 === 0;
+                            const rowBgColor = isEven ? 'bg-white' : 'bg-gray-50';
+                            const stickyBgColor = isEven ? 'bg-white' : 'bg-gray-100';
+
+                            return (
+                              <tr key={product.id} className={`border-b hover:bg-blue-50 transition-colors ${rowBgColor}`}>
+                                <td className={`px-2 py-2 text-center sticky left-0 z-10 border-r border-gray-200 group-hover:bg-blue-100 transition-colors ${stickyBgColor}`}>
+                                  <div
+                                    className="inline-flex items-center justify-center p-1.5 rounded-md hover:bg-blue-200 cursor-help transition-colors"
+                                    onMouseEnter={(e) => {
+                                      const rect = e.currentTarget.getBoundingClientRect();
+                                      let left = rect.right + 10;
+                                      let top = rect.top - (360 / 2) + (rect.height / 2);
+                                      if (top + 360 > window.innerHeight) top = window.innerHeight - 360 - 15;
+                                      if (top < 0) top = 15;
+                                      setPreview({ id: product.id, page: product.page, top, left });
+                                    }}
+                                    onMouseLeave={() => setPreview(null)}
+                                  >
+                                    <IconImage size={18} className="text-blue-500" />
+                                  </div>
+                                </td>
+                                <td className={`px-4 py-3 font-bold text-blue-900 sticky left-[48px] z-10 border-r border-gray-200 sticky-col-shadow whitespace-nowrap group-hover:bg-blue-100 transition-colors ${stickyBgColor}`}>
+                                  <div className="flex items-center gap-2">
+                                    <IconTag size={14} className="text-yellow-500" />
+                                    {product.id}
+                                  </div>
+                                </td>
+                                {isVisible('category') && <td className="px-4 py-3 font-medium text-gray-800 whitespace-nowrap">{product.category}</td>}
+                                {isVisible('gender') && (
+                                  <td className="px-4 py-3 whitespace-nowrap">
+                                    <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase ${product.gender === 'Unisex' ? 'bg-indigo-100 text-indigo-800' :
+                                        product.gender === 'Dama' ? 'bg-pink-100 text-pink-800' : 'bg-green-100 text-green-800'
+                                      }`}>
+                                      {product.gender}
+                                    </span>
+                                  </td>
+                                )}
+                                {isVisible('sleeve') && <td className="px-4 py-3 text-gray-800 whitespace-nowrap">{product.sleeve}</td>}
+                                {isVisible('materialType') && <td className="px-4 py-3 text-gray-800 whitespace-nowrap">{product.material}</td>}
+
+                                {isVisible('size') && allSizes.map((size, i) => (
+                                  <td key={`size-${size}`} className={`px-2 py-3 text-center ${i === 0 ? 'border-l border-gray-200' : ''}`}>
+                                    {product[normalizeKey('size', size)] ? <span title="Disponible" className="text-green-500 text-lg">✅</span> : <span title="No disponible" className="text-gray-200 text-xs">❌</span>}
+                                  </td>
+                                ))}
+                                {isVisible('use') && allUses.map((use, i) => (
+                                  <td key={`use-${use}`} className={`px-1 py-3 text-center bg-indigo-50/30 ${i === 0 ? 'border-l border-gray-200' : ''}`}>
+                                    {product[normalizeKey('use', use)] ? <span title={use} className="text-indigo-500 text-base drop-shadow-sm">✅</span> : <span className="text-gray-200 text-[10px]">❌</span>}
+                                  </td>
+                                ))}
+                                {isVisible('color') && allColors.map((color, i) => (
+                                  <td key={`color-${color}`} className={`px-1 py-3 text-center ${i === 0 ? 'border-l border-gray-200 bg-gray-50/50' : 'bg-gray-50/50'}`}>
+                                    {product[normalizeKey('color', color)] ? <span title={color} className="text-green-500 text-base drop-shadow-sm">✅</span> : <span className="text-gray-100 text-[10px]">❌</span>}
+                                  </td>
+                                ))}
+                              </tr>
+                            );
+                          })
+                        ) : (
+                          <tr>
+                            <td colSpan={100} className="px-6 py-16 text-center text-gray-500 bg-white">
+                              <IconShirt size={48} className="mx-auto text-gray-300 mb-3" />
+                              <p className="text-lg font-medium">No se encontraron modelos con esta combinación</p>
+                              <p className="text-sm">Intenta borrar algunos filtros.</p>
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            {/* PREVIEW FLOTANTE */}
+            {preview && (
+              <div
+                className="fixed z-[100] bg-white border border-gray-200 shadow-2xl rounded-xl p-3 pointer-events-none transition-opacity duration-200"
+                style={{ top: preview.top, left: preview.left, width: '230px' }}
+              >
+                <div className="w-full bg-gray-50 rounded-lg overflow-hidden border border-gray-100 shadow-inner">
+                  <img
+                    src={`https://placehold.co/300x400/f8fafc/1e3a8a?text=Modelo\n${encodeURIComponent(preview.id)}`}
+                    alt={`Vista previa modelo ${preview.id}`}
+                    className="w-full h-auto object-cover"
+                  />
+                </div>
+                <div className="text-sm text-center mt-3 font-bold text-blue-900">
+                  Modelo {preview.id}
+                </div>
+                <div className="mt-2 bg-blue-50 border border-blue-100 rounded-lg p-2 flex items-center justify-center gap-2 text-blue-800 shadow-sm">
+                  <IconBookOpen size={16} className="text-blue-600" />
+                  <span className="text-xs font-semibold">Página {preview.page} del catálogo</span>
+                </div>
+              </div>
+            )}
+          </main>
+        </div>
+      );
+    };
+
+    // --- Renderizar App ---
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+
+</html>
